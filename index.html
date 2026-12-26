@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#09222a" />
+    <title>Market Entry Simulator</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #09222a;
+        font:
+          16px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+        color: #19191b;
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      blockquote,
+      figure {
+        margin: 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        transition:
+          transform 0.22s,
+          opacity 0.2s,
+          background 0.2s;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button:hover:not(:disabled) {
+        opacity: 0.82;
+      }
+      button:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+      button,
+      a,
+      input,
+      select {
+        touch-action: manipulation;
+      }
+      :focus-visible {
+        outline: 3px solid #467aff;
+        outline-offset: 4px;
+      }
+      button,
+      a {
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.06;
+        letter-spacing: -0.045em;
+      }
+      small {
+        font-size: 13px;
+      }
+      .enter {
+        animation: in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      @keyframes in {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      body {
+        color: #eff6f6;
+      }
+      header,
+      main {
+        width: min(1120px, 90%);
+        margin: auto;
+      }
+      header,
+      footer,
+      .landing,
+      .ledger,
+      .controls,
+      .routes,
+      .switch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      header {
+        height: 78px;
+        border-bottom: 1px solid #234550;
+        margin-bottom: 40px;
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 620;
+        letter-spacing: -0.8px;
+      }
+      main {
+        padding-bottom: 50px;
+      }
+      h1 {
+        font-size: clamp(41px, 5.6vw, 78px);
+        letter-spacing: -0.06em;
+        margin: 18px 0;
+      }
+      small {
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: #bdfa81;
+        font:
+          13px ui-monospace,
+          monospace;
+      }
+      p {
+        color: #bdd2d9;
+        font-size: 18px;
+        max-width: 580px;
+        margin: 14px 0;
+      }
+      .map {
+        width: 55%;
+        cursor: pointer;
+      }
+      .routes {
+        margin-top: 40px;
+        gap: 0;
+      }
+      .route {
+        border-top: 2px solid #375160;
+        flex: 1;
+        text-align: left;
+        padding: 18px 12px 20px 0;
+      }
+      .route strong,
+      .route span,
+      .route em,
+      .ledger strong {
+        display: block;
+      }
+      .route strong {
+        font-size: 25px;
+        letter-spacing: -0.8px;
+      }
+      .route span {
+        color: #b2cbd4;
+        margin: 6px 0;
+      }
+      .route em {
+        font-size: 14px;
+        font-style: normal;
+      }
+      .route[aria-pressed="true"] {
+        color: #c5fc74;
+        border-color: currentColor;
+      }
+      .action {
+        background: #c5fc74;
+        color: #10241b;
+        border-radius: 60px;
+        padding: 14px 26px;
+        font-weight: 650;
+      }
+      footer {
+        margin-top: 25px;
+      }
+      .ledger {
+        padding: 30px 0;
+        border-block: 1px solid #26434e;
+        margin: 36px 0;
+      }
+      .ledger strong,
+      h2 {
+        font-size: clamp(26px, 4vw, 46px);
+        letter-spacing: -0.05em;
+      }
+      .ledger i {
+        font-style: normal;
+        font-size: 0.6em;
+        color: #aec1c9;
+      }
+      .controls {
+        gap: 7%;
+      }
+      .controls section {
+        flex: 1;
+      }
+      label {
+        display: block;
+        margin: 20px 0;
+      }
+      b {
+        float: right;
+      }
+      input {
+        display: block;
+        width: 100%;
+        margin: 16px 0;
+        accent-color: #c5fc74;
+      }
+      .switch {
+        gap: 4px;
+        background: #153644;
+        border-radius: 14px;
+        padding: 4px;
+      }
+      .switch button {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+      }
+      .switch [aria-pressed="true"] {
+        background: #325668;
+      }
+      .preview,
+      dialog {
+        border-radius: 24px;
+        background: #14313c;
+        padding: 32px;
+        color: white;
+      }
+      .preview h2 {
+        margin-top: 12px;
+      }
+      .preview p {
+        font-size: 16px;
+      }
+      .preview .action {
+        margin-top: 12px;
+      }
+      dialog {
+        width: min(540px, 94%);
+        border: none;
+      }
+      dialog::backdrop {
+        background: #001820ba;
+      }
+      h3 {
+        font-size: 24px;
+        margin: 40px 0 20px;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        padding: 12px;
+        border-bottom: 1px solid #27434d;
+      }
+      th {
+        color: #a9c0c5;
+        font-size: 14px;
+      }
+      @media (max-width: 740px) {
+        header {
+          height: 64px;
+          margin-bottom: 24px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .landing,
+        .routes,
+        .controls {
+          display: block;
+        }
+        .map {
+          display: block;
+          width: 100%;
+          max-height: 200px;
+        }
+        .routes {
+          margin-top: 14px;
+        }
+        .route {
+          width: 100%;
+          padding: 10px 0;
+        }
+        .route strong {
+          font-size: 20px;
+        }
+        .route span,
+        .route em {
+          font-size: 13px;
+          margin: 0;
+        }
+        .ledger {
+          align-items: start;
+          flex-wrap: wrap;
+          gap: 12px;
+          padding: 16px 0;
+          margin: 20px 0;
+        }
+        .ledger small {
+          font-size: 11px;
+        }
+        .preview {
+          margin-top: 22px;
+          padding: 22px;
+        }
+        footer {
+          flex-wrap: wrap;
+        }
+        .action {
+          width: 100%;
+        }
+        p {
+          font-size: 16px;
+        }
+      }
+      button {
+        min-height: 40px;
+      }
+      dialog {
+        max-width: min(92%, 550px);
+      }
+      @media (max-width: 500px) {
+        html {
+          overflow-wrap: break-word;
+        }
+      }
+      progress {
+        width: 100%;
+        height: 7px;
+        accent-color: #c5fc74;
+      }
+      #forecast,
+      #forecast p {
+        font-size: 15px;
+      }
+      #forecast {
+        margin: 20px 0;
+      }
+      .landing em {
+        font-style: normal;
+        color: #c5fc74;
+      }
+      .map {
+        cursor: default;
+      }
+      .map g {
+        cursor: pointer;
+      }
+      .route:hover strong,
+      footer button:not(.action) {
+        color: #c5fc74;
+      }
+      .route[aria-pressed="true"] strong:before {
+        content: "● ";
+        font-size: 15px;
+        vertical-align: middle;
+      }
+      .route {
+        align-self: stretch;
+      }
+      .controls {
+        align-items: start;
+      }
+      .scroll {
+        margin-top: 20px;
+      }
+      @media (max-width: 740px) {
+        .landing h1 br {
+          display: none;
+        }
+        .landing h1 em:before {
+          content: " ";
+        }
+        .map {
+          max-height: 230px;
+        }
+        .routes {
+          margin-top: 4px;
+        }
+        .ledger strong {
+          font-size: 22px;
+        }
+        .landing small {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      "use strict";
+      const root = document.querySelector("#app");
+      function show(markup) {
+        root.innerHTML = markup;
+        window.scrollTo(0, 0);
+        const h = root.querySelector("h1");
+        if (h) {
+          h.tabIndex = -1;
+          h.focus({ preventScroll: true });
+          h.style.outline = "none";
+        }
+      }
+      function loadData(key, fallback) {
+        try {
+          return JSON.parse(localStorage.getItem(key)) ?? fallback;
+        } catch {
+          return fallback;
+        }
+      }
+      function saveData(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {}
+      }
+
+      const markets = [
+        {
+          name: "Solis",
+          tag: "High demand. A crowded field.",
+          d: 1.35,
+          price: 125,
+          fee: 26000,
+          risk: 24,
+          point: [186, 233],
+        },
+        {
+          name: "Nori",
+          tag: "Smaller market. Strong margins.",
+          d: 0.82,
+          price: 186,
+          fee: 15000,
+          risk: 12,
+          point: [449, 123],
+        },
+        {
+          name: "Vela",
+          tag: "Low entry cost. Volatile demand.",
+          d: 1.22,
+          price: 106,
+          fee: 9000,
+          risk: 34,
+          point: [468, 311],
+        },
+      ];
+      const events = [
+        ["Launch week", 1, "A clean start. Set your launch budget."],
+        ["A new competitor", 0.8, "Direct demand falls 20%. Partners hold steady."],
+        ["Trade fair", 1.35, "Buyer traffic grows 35% across both channels."],
+        ["Supply squeeze", 1, "Each new customer costs $25 more to onboard."],
+        ["A quiet month", 0.86, "Demand drops 14% across both channels."],
+        ["Annual renewals", 1.2, "Demand rises 20%. This is your last month."],
+      ];
+      const fmt = (n) => (n < 0 ? "−" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+      const cash = 120000;
+      let market = 0,
+        s = null,
+        spend = 10000,
+        mode = 0,
+        rate = 100,
+        previous = null,
+        log = [],
+        high = loadData("market-record", null);
+      function planet() {
+        // Orthographic relief, sampled along equal latitude transects.
+        let lines = "";
+        const peaks = [
+          [186, 233, 105, 70],
+          [449, 123, 77, 65],
+          [468, 311, 87, 66],
+          [318, 220, 38, 90],
+        ];
+        for (let y = 0; y < 401; y += 5) {
+          let path = "";
+          for (let x = 0; x <= 640; x += 4) {
+            let z = 0;
+            peaks.forEach(([a, b, h, w], i) => {
+              const r = Math.hypot(x - a, y - b);
+              z +=
+                (h + (i === market ? 25 : 0)) *
+                Math.exp(-(r * r) / (w * w)) *
+                (0.85 + 0.1 * Math.sin(x * 0.08 + y * 0.04) + 0.05 * Math.cos(y * 0.15));
+            });
+            const v = 78 + y * 0.77 - z + Math.sin(x / 27 + y / 22) * 4;
+            path += (x ? "L" : "M") + x + " " + v.toFixed(1);
+          }
+          lines +=
+            '<path d="' +
+            path +
+            'V450H0Z" fill="#09222a" stroke="url(#relief)" stroke-width="1.3"/>';
+        }
+        return `<svg class="map" viewBox="0 0 640 410" aria-label="Market terrain"><defs><linearGradient id="relief"><stop stop-color="#09222a"/><stop offset=".24" stop-color="#5bbeb3"/><stop offset=".52" stop-color="#246476"/><stop offset=".76" stop-color="#75dac0"/><stop offset="1" stop-color="#09222a"/></linearGradient></defs>
+ ${lines}${markets.map((m, j) => `<g onclick="pick(${j})" transform="translate(${m.point[0]} ${[123, 65, 222][j]})" fill="${market === j ? "#c5fc74" : "#e5edf1"}"><path stroke="currentColor" d="M0 0v47"/><circle r="22" opacity=".22"/><circle r="7"/><text y="-21" text-anchor="middle" font-size="24" font-weight="650" stroke="#09222a" stroke-width="6" paint-order="stroke">${m.name}</text></g>`).join("")}</svg>`;
+      }
+      function nav() {
+        return `<header><button onclick="restart()" class="brand">◈ &nbsp; Market Entry</button><button onclick="rules()">How to play</button></header><dialog id="rules"><h2>Six months to grow.</h2><p>Finish with at least 800 active customers and $120,000 cash. Running out of cash ends the game. The entry fee comes out once. Every month you pay $8,000 overhead and your marketing spend.</p><p>Direct sales keep full price. Partners bring 35% more buyers but keep 22% of monthly billings. The selected channel applies to your entire book each month. Higher prices reduce demand. Costs are $40 per active account and $12 for each new one, plus any event surcharge.</p><p>Each month 8% of customers leave. New signups scale with the square root of spend. Regional volatility follows the same sequence each play. These are fictional markets.</p><button class="action" onclick="this.closest('dialog').close()">Got it</button></dialog>`;
+      }
+      function rules() {
+        document.querySelector("dialog").showModal();
+      }
+      function restart() {
+        if (!s || s.month === 6 || s.cash <= 0 || confirm("Leave this run?")) {
+          s = null;
+          pick(market);
+        }
+      }
+      function pick(j) {
+        market = j;
+        const m = markets[j];
+        show(
+          nav() +
+            `<main class="enter"><div class="landing"><div><small>Market selection &nbsp; / &nbsp; 06 months</small><h1>Choose your<br><em>market.</em></h1><p>Start with $120,000. Reach 800 subscribers in six months and earn back your investment.</p></div>${planet()}</div>
+ <div class="routes">${markets.map((d, k) => `<button class="route" aria-pressed="${k === j}" onclick="pick(${k})"><strong>${d.name}</strong><span>${d.tag}</span><em>${fmt(d.fee)} entry · ±${d.risk}% risk band</em></button>`).join("")}</div>
+ <footer><span>${m.name} · ${fmt(m.price)} base price / month</span><button class="action" onclick="begin()">Enter ${m.name} →</button></footer></main>`,
+        );
+      }
+      function begin() {
+        s = { cash: cash - markets[market].fee, clients: 0, month: 0 };
+        log = [];
+        spend = 10000;
+        mode = 0;
+        rate = 100;
+        previous = null;
+        board();
+      }
+      function simulate(vary, channel = mode) {
+        const m = markets[market],
+          k = s.month;
+        const wave = [-0.55, 0.8, -0.25, -0.7, 0.35, 0.65][k];
+        const traffic =
+          (k === 1 && channel ? 1 : events[k][1]) * (vary ? 1 + (wave * m.risk) / 100 : 1);
+        const added = Math.round(
+          112 *
+            m.d *
+            Math.sqrt(spend / 10000) *
+            traffic *
+            (channel ? 1.35 : 1) *
+            Math.pow(100 / rate, 1.75),
+        );
+        const retained = Math.round(s.clients * 0.92),
+          clients = retained + added;
+        const rev = Math.round(clients * Math.round((m.price * rate) / 100) * (channel ? 0.78 : 1));
+        const cost = 8000 + spend + 40 * clients + added * (k === 3 ? 37 : 12);
+        return {
+          month: k + 1,
+          cash: s.cash + rev - cost,
+          clients,
+          added,
+          rev,
+          cost,
+          net: rev - cost,
+          loss: s.clients - retained,
+          spend,
+          rate,
+          mode: channel,
+        };
+      }
+      function undo() {
+        if (!log.length) return;
+        const d = log.pop();
+        s = log.at(-1) || { cash: cash - markets[market].fee, clients: 0, month: 0 };
+        spend = d.spend;
+        rate = d.rate;
+        mode = d.mode;
+        board();
+      }
+      function exportRun() {
+        const keys = [
+          "month",
+          "mode",
+          "rate",
+          "spend",
+          "added",
+          "loss",
+          "clients",
+          "rev",
+          "cost",
+          "net",
+          "cash",
+        ];
+        const csv = [
+          "Month,Channel,Base price %,Spend,New,Lost,Active,Receipts,Costs,Net,Cash",
+          ...log.map((d) =>
+            keys.map((k) => (k === "mode" ? (d.mode ? "Partner" : "Direct") : d[k])).join(","),
+          ),
+        ].join("\n");
+        const a = document.createElement("a");
+        a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+        a.download = markets[market].name + ".csv";
+        a.click();
+      }
+      function ledger() {
+        return `<section class="ledger"><div><small>Cash balance</small><strong>${fmt(s.cash)}</strong></div><div><small>Active customers</small><strong>${s.clients} <i>/ 800</i></strong></div><div><small>Cash change</small><strong>${fmt(s.cash - cash)}</strong></div></section>`;
+      }
+      function historyView() {
+        return log.length
+          ? `<footer><strong>Monthly results</strong><button onclick="undo()">↶ Reopen month ${s.month}</button><button onclick="exportRun()">Export CSV ↓</button></footer><div class="scroll"><table><thead><tr>${["Month", "Channel", "Price", "Spend", "New", "Lost", "Active", "Receipts", "Costs", "Cash"].map((v) => "<th>" + v + "</th>").join("")}</tr></thead><tbody>${log.map((d) => `<tr><td>${d.month}</td><td>${d.mode ? "Partner" : "Direct"}</td><td>${fmt((markets[market].price * d.rate) / 100)}</td><td>${fmt(d.spend)}</td><td>${d.added}</td><td>${d.loss}</td><td>${d.clients}</td><td>${fmt(d.rev)}</td><td>${fmt(d.cost)}</td><td>${fmt(d.cash)}</td></tr>`).join("")}</tbody></table></div>`
+          : "";
+      }
+      function board() {
+        const ev = events[s.month];
+        show(
+          nav() +
+            `<main class="enter"><small>${markets[market].name} / Month ${s.month + 1} of 6</small><h1>${ev[0]}</h1><p>${ev[2]}</p>${ledger()}
+ <div class="controls"><section>
+ <label>Monthly marketing <b id="sp"></b><input type="range" min="0" max="30000" step="1000" value="${spend}" oninput="spend=+this.value;preview()"></label>
+ <label>Subscription price <b id="price"></b><input type="range" min="75" max="140" step="5" value="${rate}" oninput="rate=+this.value;preview()"></label>
+ <div class="switch">${["Direct", "Partner"].map((t, j) => `<button aria-pressed="${mode === j}" onclick="mode=${j};preview()">${t}</button>`).join("")}</div>
+ </section><section class="preview"><small>Before market volatility</small><h2 id="net"></h2><p id="bill"></p><div id="forecast" aria-live="polite"></div><button class="action" onclick="next()">Close month ${s.month + 1} →</button></section></div>
+ ${historyView()}</main>`,
+        );
+        preview();
+      }
+      function preview() {
+        const d = simulate(false);
+        document.querySelector("#sp").textContent = fmt(spend);
+        document.querySelector("#price").textContent = fmt((markets[market].price * rate) / 100);
+        document.querySelector("#net").textContent = (d.net > 0 ? "+" : "") + fmt(d.net);
+        document.querySelector("#bill").textContent =
+          d.added + " new customers · " + fmt(d.rev) + " receipts less " + fmt(d.cost) + " costs.";
+        const other = simulate(false, 1 - mode);
+        document.querySelector("#forecast").innerHTML =
+          `<div>Projected subscribers · ${d.clients} / 800</div><progress max="800" value="${d.clients}" aria-label="Subscriber target"></progress><div>Projected cash · ${fmt(d.cash)}</div><progress max="120000" value="${Math.max(0, d.cash)}" aria-label="Cash target"></progress><p>${mode ? "Direct" : "Partner"} would bring ${Math.abs(other.added - d.added)} ${other.added >= d.added ? "more" : "fewer"} signups and ${fmt(Math.abs(other.net - d.net))} ${other.net >= d.net ? "more" : "less"} net cash.</p>`;
+        document
+          .querySelectorAll(".switch button")
+          .forEach((b, j) => b.setAttribute("aria-pressed", mode === j));
+      }
+      function next() {
+        previous = s;
+        s = simulate(true);
+        log.push(s);
+        if (s.cash <= 0 || s.month === 6) finish();
+        else board();
+      }
+      function finish() {
+        const won = s.clients >= 800 && s.cash >= cash;
+        if (won && (!high || high.cash < s.cash)) {
+          high = { cash: s.cash, name: markets[market].name };
+          saveData("market-record", high);
+        }
+        const title = won
+          ? "You made it."
+          : s.cash <= 0
+            ? "Out of cash."
+            : s.clients < 800
+              ? "Growth fell short."
+              : "Growth came at a cost.";
+        const hint = won
+          ? "Try the same market at a higher price. Can you keep 800 customers and more cash?"
+          : s.clients < 800 && s.cash > 0
+            ? "Try partners early. Their higher reach gives you a larger base to retain."
+            : "Try smaller campaigns and higher prices. Watch the margin after acquisition costs.";
+        show(
+          nav() +
+            `<main class="enter"><small>${markets[market].name} / Results</small><h1>${title}</h1><p>${hint}</p>${ledger()}${historyView()}<footer><button onclick="s=null;pick(market)">Change market</button><button class="action" onclick="begin()">Play again ↻</button></footer>${high ? `<p>Best winning balance · ${fmt(high.cash)}</p>` : ""}</main>`,
+        );
+      }
+      pick(0);
+    </script>
+  </body>
+</html>

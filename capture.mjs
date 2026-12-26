@@ -1,0 +1,39 @@
+import { chromium } from "playwright";
+import { mkdir, readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+
+const html = await readFile("index.html", "utf8");
+const browser = await chromium.launch({ headless: true });
+try {
+  await mkdir("docs", { recursive: true });
+  for (const width of [1440, 390]) {
+    const page = await browser.newPage({
+      viewport: { width, height: width === 390 ? 844 : 960 },
+      reducedMotion: "reduce",
+    });
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.route("https://preview.test/**", (route) =>
+      route.fulfill({ contentType: "text/html; charset=utf-8", body: html }),
+    );
+    await page.goto("https://preview.test/market-entry-simulator/");
+    const capture = async (name) => {
+      assert.deepEqual(errors, []);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await page.screenshot({ path: "docs/" + name + "-" + width + ".png", fullPage: true });
+    };
+    await page.locator("h1").waitFor();
+    await capture("home");
+    await page.locator(".route").nth(1).click();
+    await page.locator("footer .action").click();
+    await page.getByRole("button", { name: "Partner", exact: true }).click();
+    const slider = page.getByRole("slider").first();
+    for (let k = 0; k < 8; k++) await slider.press("ArrowRight");
+    await page.locator(".preview button").click();
+    await page.getByText("A new competitor").waitFor();
+    await capture("detail");
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

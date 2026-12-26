@@ -1,0 +1,100 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+
+const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+const js = html.split("<script>")[1].split("</script>")[0];
+
+// Each test gets a new storage partition and minimal document.
+function check(name, scenario) {
+  test(name, () => {
+    const nodes = new Map();
+    const storage = new Map();
+    const document = {
+      querySelector(key) {
+        if (!nodes.has(key)) nodes.set(key, { querySelector: () => null });
+        return nodes.get(key);
+      },
+      querySelectorAll: () => [],
+    };
+    runInNewContext(js + "\n" + scenario, {
+      assert,
+      document,
+      window: { scrollTo() {} },
+      confirm: () => true,
+      localStorage: { getItem: (k) => storage.get(k), setItem: (k, v) => storage.set(k, v) },
+    });
+  });
+}
+
+check(
+  "Reference run in Nori",
+  `
+  pick(1);
+  begin();
+  spend=18000;
+  mode=1;
+  for(let j=0;
+  j<6;
+  j++)next();
+  assert.equal(s.clients,884);
+  assert.equal(s.cash,272386)
+`,
+);
+
+check(
+  "Undo restores and replays exactly",
+  `
+  begin();
+  next();
+  let balance=s.cash;
+  undo();
+  assert.equal(s.month,0);
+  next();
+  assert.equal(s.cash,balance)
+`,
+);
+
+check(
+  "Zero spend covers fixed costs",
+  `
+  begin();
+  spend=0;
+  assert.equal(simulate(true).net,-8000)
+`,
+);
+
+check(
+  "Preview preserves channel and state",
+  `
+  begin();
+  assert.ok(simulate(false,1).added>simulate(false,0).added);
+  assert.equal(mode,0);
+  assert.equal(s.month,0)
+`,
+);
+
+check(
+  "Ledger reconciles in every market",
+  `
+  markets.forEach((m,j)=>{pick(j);
+  begin();
+  while(s.month<6&&s.cash>0){const before=s;
+  next();
+  assert.equal(before.cash+s.rev-s.cost,s.cash);
+  assert.equal(before.clients+s.added-s.loss,s.clients)}})
+`,
+);
+
+check(
+  "Insufficient cash ends the run before six months",
+  `
+  begin()
+  s.cash=7500
+  spend=0
+  next()
+  assert.equal(s.cash,-500)
+  assert.match(root.innerHTML,/Out of cash/)
+`,
+);
