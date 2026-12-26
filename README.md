@@ -6,6 +6,10 @@ Compare direct sales with partners before committing. Reopen any recent month to
 
 [Open live demo](https://ugur10.github.io/market-entry-simulator/)
 
+![Desktop preview](docs/home-1440.png)
+
+[Mobile view](docs/home-390.png) · [In use](docs/detail-1440.png)
+
 ## Local use
 
 Open `index.html` in a browser. No build or account required.
