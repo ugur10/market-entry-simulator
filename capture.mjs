@@ -35,6 +35,10 @@ try {
     await page.locator(".preview button").click();
     await page.getByText("A new competitor").waitFor();
     await capture("detail");
+    const metric = page.getByRole("button",{name:"Customers",exact:true});
+    await metric.press("Enter");
+    assert.match(await page.locator(".chart svg").getAttribute("aria-label"), /M6 estimate/);
+    assert.equal(await metric.getAttribute("aria-pressed"),"true");
     await page.close();
   }
 } finally {
