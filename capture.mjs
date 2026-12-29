@@ -16,6 +16,8 @@ try {
     await page.route("https://preview.test/**", (route) =>
       route.fulfill({ contentType: "text/html; charset=utf-8", body: html }),
     );
+    await page.route("**/type.css", r=>r.fulfill({path:"type.css",contentType:"text/css"}));
+    await page.route("**/atlas.webp", r=>r.fulfill({path:"atlas.webp",contentType:"image/webp"}));
     await page.goto("https://preview.test/market-entry-simulator/");
     const capture = async (name) => {
       assert.deepEqual(errors, []);
@@ -23,8 +25,9 @@ try {
       await page.screenshot({ path: "docs/" + name + "-" + width + ".png", fullPage: true });
     };
     await page.locator("h1").waitFor();
+    await page.evaluate(()=>document.fonts.ready);
     await capture("home");
-    await page.locator(".route").nth(1).click();
+    await page.locator(width === 1440 ? ".pin" : ".route").nth(1).click();
     await page.locator("footer .action").click();
     await page.getByRole("button", { name: "Partner", exact: true }).click();
     const slider = page.getByRole("slider").first();
