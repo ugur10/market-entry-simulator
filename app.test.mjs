@@ -103,3 +103,21 @@ check("Preview includes a chart point for the open month", `
   assert.match(journey(simulate(false)), /id="projection"/)
   assert.equal(log.length,0)
 `)
+
+check("The customer chart uses the same simulation, without booking the month",`
+  pick(1);begin()
+  const projected=simulate(false)
+  const chart=journey(projected,"clients")
+  assert.match(chart,/800 customers/)
+  assert.ok(chart.includes(String(projected.clients)))
+  assert.equal(log.length,0)
+`)
+check("Projection holds settings to month six, stopping at insolvency",`
+  pick(0);begin()
+  const run=outlook(simulate(false))
+  assert.equal(run.at(-1).month,6)
+  assert.deepEqual(run[1],simulate(false,0,run[0]))
+  assert.equal(s.month,0)
+  spend=0;s.cash=7999
+  assert.equal(outlook(simulate(false)).length,1)
+`)
