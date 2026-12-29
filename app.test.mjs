@@ -98,3 +98,8 @@ check(
   assert.match(root.innerHTML,/Out of cash/)
 `,
 );
+check("Preview includes a chart point for the open month", `
+  begin()
+  assert.match(journey(simulate(false)), /id="projection"/)
+  assert.equal(log.length,0)
+`)
