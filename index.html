@@ -265,6 +265,19 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
  @keyframes scan{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 }
 @media(max-width:1100px){.sailing{display:none}}
+
+#bill{font-variant-numeric:tabular-nums;border-block:1px solid #002b302b;margin-block:10px;padding-bottom:11px}
+#bill p{margin:12px 0}
+.flowLine{display:grid;align-items:center;grid-template-columns:4.5em minmax(0,1fr) 5.2em;gap:8px;line-height:1.9}
+.flowLine b{text-align:right}
+.flowLine i{background:#12372d10;height:11px;border-radius:3px}
+.flowLine i:before{content:"";display:block;height:100%;background:#097868;width:var(--portion);border-radius:3px}
+.flowLine+.flowLine i:before{background:repeating-linear-gradient(120deg,#bc551e 0 3px,#ed9155 3px 6px)}
+.preview #net{font-variant-numeric:tabular-nums}
+.controls label:focus-within,.plotTabs button:hover{color:#006a57}
+.preview .action{transition:background .2s,translate .2s}
+.preview .action:hover{background:#07443b}
+@media(max-width:410px){.preview{padding:17px}.flowLine{font-size:13px}}
     </style>
   </head>
   <body>
@@ -534,10 +547,17 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
  <label>Monthly marketing <b id="sp"></b><input type="range" min="0" max="30000" step="1000" value="${spend}" oninput="spend=+this.value;preview()"></label>
  <label>Subscription price <b id="price"></b><input type="range" min="75" max="140" step="5" value="${rate}" oninput="rate=+this.value;preview()"></label>
  <div class="switch">${["Direct", "Partner"].map((t, j) => `<button aria-pressed="${mode === j}" onclick="mode=${j};preview()">${t}</button>`).join("")}</div>
- </section><section class="preview"><small>Projected net cash flow</small><h2 id="net"></h2><p id="bill"></p><div id="forecast" aria-live="polite"></div><button class="action" onclick="next()">Close month ${s.month + 1} →</button></section></div>
+ </section><section class="preview"><small>Projected net cash flow</small><h2 id="net"></h2><div id="bill"></div><div id="forecast" aria-live="polite"></div><button class="action" onclick="next()">Close month ${s.month + 1} →</button></section></div>
  ${historyView()}</main>`,
         );
         preview();
+      }
+      function cashFlow(d) {
+        const scale=Math.max(d.rev,d.cost,1);
+        const row=(label,v)=>`<div class="flowLine"><span>${label}</span>
+          <i aria-hidden="true" style="--portion:${100*v/scale}%"></i><b>${fmt(v)}</b></div>`;
+        return `<p>${d.added} new ${d.added===1?"customer":"customers"} this month</p>
+        ${row("Receipts",d.rev)}${row("Costs",d.cost)}`;
       }
       function preview() {
         const d = simulate(false);
@@ -547,8 +567,7 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
         document.querySelector("#sp").textContent = fmt(spend);
         document.querySelector("#price").textContent = fmt((markets[market].price * rate) / 100);
         document.querySelector("#net").textContent = (d.net > 0 ? "+" : "") + fmt(d.net);
-        document.querySelector("#bill").textContent =
-          d.added + " new customers · " + fmt(d.rev) + " receipts less " + fmt(d.cost) + " costs.";
+        document.querySelector("#bill").innerHTML = cashFlow(d);
         const other = simulate(false, 1 - mode);
         document.querySelector("#forecast").innerHTML =
           `<div>Projected subscribers · ${d.clients} / 800</div><progress max="800" value="${d.clients}" aria-label="Subscriber target"></progress><div>Projected cash · ${fmt(d.cash)}</div><progress max="120000" value="${Math.max(0, d.cash)}" aria-label="Cash target"></progress><p>${mode ? "Direct" : "Partner"} would bring ${Math.abs(other.added - d.added)} ${other.added >= d.added ? "more" : "fewer"} signups and ${fmt(Math.abs(other.net - d.net))} ${other.net >= d.net ? "more" : "less"} net cash.</p>`;

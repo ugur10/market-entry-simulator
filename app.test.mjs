@@ -121,3 +121,13 @@ check("Projection holds settings to month six, stopping at insolvency",`
   spend=0;s.cash=7999
   assert.equal(outlook(simulate(false)).length,1)
 `)
+
+check("Receipt and cost bars share one dollar scale, including months without sales", `
+  begin()
+  const bill=cashFlow({rev:4000,cost:8000,added:0})
+  assert.ok(bill.includes("$4,000"))
+  assert.ok(bill.includes("--portion:50%"))
+  assert.ok(bill.includes("--portion:100%"))
+  spend=0
+  assert.ok(cashFlow(simulate(false)).includes("--portion:0%"))
+`)
