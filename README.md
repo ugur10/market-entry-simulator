@@ -1,14 +1,12 @@
 # Market Entry Simulator
 
-Three islands. Six months. Can you reach 800 customers and keep your $120,000?
+Can you win 800 customers in six months and keep your starting cash?
 
-**[Choose an island →](https://ugur10.github.io/market-entry-simulator/)**　 · 　[See month two](docs/detail-1440.png)　 · 　[Mobile](docs/home-390.png)
+**[Choose an island →](https://ugur10.github.io/market-entry-simulator/)** · [Month two](docs/detail-1440.png) · [Mobile](docs/home-390.png)
 
-[![An illustrated map of Solis, Nori and Vela alongside a launch budget](docs/home-1440.png)](https://ugur10.github.io/market-entry-simulator/)
+[![Raising the marketing budget on Nori and switching to a partner to see the effect on customers and cash](docs/demo.gif)](https://ugur10.github.io/market-entry-simulator/)
 
-Try selling through a partner. Watch the **cash forecast** move as you change the price. Reopen the month and see if going direct beats it. Export your results as CSV.
-
-The markets and demand model are fictional.
+On **Nori**, switch from direct sales to a partner. Watch what happens to receipts and costs, then replay the month or export your results as CSV. The markets and demand model are fictional.
 
 <details>
 <summary>Run locally</summary>
