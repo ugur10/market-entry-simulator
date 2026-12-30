@@ -32,7 +32,11 @@ try {
     await page.getByRole("button", { name: "Partner", exact: true }).click();
     const slider = page.getByRole("slider").first();
     for (let k = 0; k < 8; k++) await slider.press("ArrowRight");
+    const estimate = page.locator(".channel-value b").last();
+    assert.equal(await estimate.innerText(), await page.locator("#net").innerText());
+    assert.equal(await page.locator(".sea-route .past").count(), 0);
     await page.locator(".preview button").click();
+    assert.equal(await page.locator(".sea-route .past").count(), 1);
     await page.getByText("A new competitor").waitFor();
     await capture("detail");
     const metric = page.getByRole("button",{name:"Customers",exact:true});

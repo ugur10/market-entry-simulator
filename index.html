@@ -278,6 +278,23 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
 .preview .action{transition:background .2s,translate .2s}
 .preview .action:hover{background:#07443b}
 @media(max-width:410px){.preview{padding:17px}.flowLine{font-size:13px}}
+
+      .controls .switch{background:none;border:none;padding:0;gap:12px}
+      .switch .channel{display:grid;gap:3px;text-align:left;align-content:start;position:relative;border:1px solid #adc5b7;min-width:0;padding:15px 16px;border-radius:12px;transition:background-color .2s,color .2s}
+      .channel:after{content:"";width:13px;height:13px;position:absolute;right:12px;top:14px;border:1px solid;border-radius:50%}
+      .channel[aria-pressed=true]:after{color:#ffcb65;background:radial-gradient(currentColor 4px,transparent 5px)}
+      .channel:hover,.channel:focus-visible{outline:2px solid #3d9986;outline-offset:2px}
+      .channel strong{font:550 20px var(--display);letter-spacing:-.035em}
+      .channel-value{font-size:14px;font-weight:480;line-height:1.45;display:block}
+      .channel-value b{display:block;color:inherit;font-size:18px;letter-spacing:-.025em}
+      .channel[aria-pressed=true] .channel-value b{color:#ffcd73}
+      .channel-title{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px;margin:22px 0 9px}
+      .channel-title span{color:#536962;font-size:13px}
+      .sea-route{display:flex;align-items:center;gap:5px;margin-top:20px;max-width:340px}
+      .sea-route i{width:30px;flex:1 1 auto;height:5px;border-radius:4px;background:#ffffff57}
+      .sea-route .past{background:#a6e7d0}.sea-route .today{background:#ffbf54;flex-grow:12}
+      @media(max-width:600px){.controls .switch{gap:7px}.switch .channel{padding:10px}.channel-value{font-size:13px}.channel-value b{font-size:16px}}
+
     </style>
   </head>
   <body>
@@ -542,11 +559,12 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
         const ev = events[s.month];
         show(
           nav() +
-            `<main class="enter"><div class="scene island${market}"><small>${markets[market].name} / Month ${s.month + 1} of 6</small><h1>${ev[0]}</h1><p>${ev[2]}</p></div>${ledger()}
+            `<main class="enter"><div class="scene island${market}"><small>${markets[market].name} / Month ${s.month + 1} of 6</small><h1>${ev[0]}</h1><p>${ev[2]}</p><div class="sea-route" aria-hidden="true">${events.slice(0,6).map((_,k)=>`<i class="${k===s.month?"today":k<s.month?"past":""}"></i>`).join("")}</div></div>${ledger()}
  <div class="controls"><section>${chartBlock()}
  <label>Monthly marketing <b id="sp"></b><input type="range" min="0" max="30000" step="1000" value="${spend}" oninput="spend=+this.value;preview()"></label>
  <label>Subscription price <b id="price"></b><input type="range" min="75" max="140" step="5" value="${rate}" oninput="rate=+this.value;preview()"></label>
- <div class="switch">${["Direct", "Partner"].map((t, j) => `<button aria-pressed="${mode === j}" onclick="mode=${j};preview()">${t}</button>`).join("")}</div>
+ <div class="channel-title"><b>Sales channel</b><span>New subscribers · Net cash flow</span></div>
+ <div class="switch">${["Direct", "Partner"].map((t,j)=>`<button class="channel" aria-label="${t}" aria-describedby="estimate${j}" aria-pressed="${mode===j}" onclick="mode=${j};preview()"><strong>${t}</strong><span class="channel-value" id="estimate${j}"></span></button>`).join("")}</div>
  </section><section class="preview"><small>Projected net cash flow</small><h2 id="net"></h2><div id="bill"></div><div id="forecast" aria-live="polite"></div><button class="action" onclick="next()">Close month ${s.month + 1} →</button></section></div>
  ${historyView()}</main>`,
         );
@@ -569,6 +587,10 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
         document.querySelector("#net").textContent = (d.net > 0 ? "+" : "") + fmt(d.net);
         document.querySelector("#bill").innerHTML = cashFlow(d);
         const other = simulate(false, 1 - mode);
+        document.querySelectorAll(".channel-value").forEach((line, j) => {
+          const result = j === mode ? d : other;
+          line.innerHTML = `${result.added} new <b>${result.net > 0 ? "+" : ""}${fmt(result.net)}</b>`;
+        });
         document.querySelector("#forecast").innerHTML =
           `<div>Projected subscribers · ${d.clients} / 800</div><progress max="800" value="${d.clients}" aria-label="Subscriber target"></progress><div>Projected cash · ${fmt(d.cash)}</div><progress max="120000" value="${Math.max(0, d.cash)}" aria-label="Cash target"></progress><p>${mode ? "Direct" : "Partner"} would bring ${Math.abs(other.added - d.added)} ${other.added >= d.added ? "more" : "fewer"} signups and ${fmt(Math.abs(other.net - d.net))} ${other.net >= d.net ? "more" : "less"} net cash.</p>`;
         document
