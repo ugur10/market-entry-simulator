@@ -9,7 +9,7 @@ Choose an island, set a price and try to reach 800 subscribers before your cash 
 <details>
 <summary>Usage and local setup</summary>
 
-The goal is 800 subscribers in six months with at least the original $120,000 left. The markets and demand model are fictional. [Advance a month](docs/detail-1440.png) or export your run as CSV.
+Choose **Competitive mode** to see a rival respond to deep discounts and heavy advertising. The goal is 800 subscribers in six months with at least the original $120,000 left. The markets and demand model are fictional. [Advance a month](docs/detail-1440.png) or export your run as CSV.
 
 [Desktop](docs/home-1440.png) · [Mobile](docs/home-390.png)
 

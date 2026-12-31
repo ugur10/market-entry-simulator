@@ -296,7 +296,23 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
       @media(max-width:600px){.controls .switch{gap:7px}.switch .channel{padding:10px}.channel-value{font-size:13px}.channel-value b{font-size:16px}}
 
     </style>
-  </head>
+  <style>
+.rivals{grid-column:1/-1;margin:10px 0 0;color:inherit;line-height:1.45;font-size:15px}
+.rivals summary{cursor:pointer;font-weight:700}
+.rivals button{font-weight:bold;background:#ffc85c;color:#102f2c;padding:12px 18px;border-radius:40px;border:0}
+.intel{display:grid;grid-template-columns:24% minmax(0,1fr);border-radius:14px;overflow:hidden;margin:15px 0;background:#123f40;color:#ffefd9}
+.mini-atlas{position:relative;background:url(atlas.webp) var(--x) var(--y)/cover}
+#voyage-month{position:absolute;bottom:9px;left:calc(5% + var(--progress)*.7);background:#ffdf87;border-radius:8px;padding:4px;color:#103c39;font-size:12px}
+.mini-atlas:before{content:"";position:absolute;bottom:18px;left:5%;right:12%;border-top:2px dashed #ffeec7}
+@media(prefers-reduced-motion:no-preference){#voyage-month{transition:left .45s ease}}
+.mini-atlas span{position:absolute;left:var(--x);top:var(--y);width:14px;height:14px;border-radius:100%;background:#ffbc46;transform:translate(-50%,-50%);border:2px solid #fff}
+@media(prefers-reduced-motion:no-preference){.mini-atlas span{animation:pulse-port 2s ease-out infinite}@keyframes pulse-port{from{box-shadow:0 0 0 1px #fff6ad}to{box-shadow:0 0 0 28px transparent}}}
+.dispatch{padding:16px;line-height:1.4}.dispatch strong{display:block;margin:4px 0}
+.ports{display:flex;gap:5px;margin:10px 0}.port{width:36px;min-height:34px;background:#ffffff0a;border:1px solid #fff5;border-radius:50%;color:inherit}
+.port[aria-pressed=true]{color:#12322d;background:#ffd989}
+#event-copy{font-size:14px;color:#f6f2de}
+@media(max-width:620px){.intel{grid-template-columns:1fr}.mini-atlas{height:90px}.dispatch{padding:13px}}
+</style></head>
   <body>
     <div id="app"></div>
     <script>
@@ -411,6 +427,9 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
  <section class="mapframe">${planet()}<div class="caption"><span>0${j+1}</span> ${m.name} <small>${["Western coast","Northern highlands","Southern islands"][j]}</small></div></section>
  <section class="routes">${markets.map((d, k) => `<button class="route" aria-pressed="${k === j}" onclick="pick(${k})"><span class="radio" aria-hidden="true">0${k+1}</span><span><strong>${d.name}</strong><span>${d.tag}</span></span><span class="fee">${fmt(d.fee)}<small>Entry fee</small></span></button>`).join("")}</section>
  <section class="estimate"><div><small>Base price</small><strong>${fmt(m.price)}<i>/mo</i></strong></div><div><small>New signups</small><strong>~${base}</strong></div><div><small>Demand risk</small><strong>±${m.risk}%</strong></div><p>Month one at $10,000 direct spend, before volatility.</p></section>
+ <details class="rivals"><summary>Competitive mode · Play against a rival</summary>
+ <p>A price below 90% of list triggers a price match next month (−15% direct demand). Otherwise, spending $20,000 or more triggers a bidding war (−10%). Partner sales avoid both. Your classic record stays separate.</p>
+ <button onclick="begin(true)">Enter ${m.name} with a rival →</button></details>
  <footer><div><small>Cash after entry</small><strong>${fmt(cash - m.fee)}</strong></div><button class="action" onclick="begin()">Enter ${m.name} →</button></footer></main>`,
         );
         if (origin) {
@@ -471,7 +490,33 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
           ${points.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i===k+1?7:5}" fill="${i===k+1?'#ffbe47':i>k?'#fff9ea':'#006a57'}" stroke="${i>k?'#b95617':'#006a57'}" stroke-width="3"><title>Month ${i} · ${i>k?'Estimate ':''}${value(v)}</title></circle>`).join("")}</svg>
           ${estimate?'<p>Dashed line assumes the same settings and scheduled events, without demand shocks.</p>':''}`;
       }
-      function begin() {
+      let competitive=false;
+      function rival(from, channel=mode){
+        if(!competitive||!from.month)return {factor:1,title:"No rival response yet"};
+        if(channel)return {factor:1,title:"Partner protection · no rival penalty"};
+        if(from.rate<90)return {factor:0.85,title:"Price match · direct demand −15%"};
+        if(from.spend>=20000)return {factor:0.90,title:"Ad bidding war · direct demand −10%"};
+        return {factor:1,title:"Quiet waters · no rival penalty"};
+      }
+      function intelligence(){
+        if(!competitive)return "";
+        const m=markets[market],route=events.map(([title],k)=>
+          `<button type="button" class="port" aria-pressed="${k===s.month}" onclick="inspectEvent(${k})" aria-label="Month ${k+1} · ${title}">${k+1}</button>`).join("");
+        return `<section class="intel">
+          <div class="mini-atlas" style="--x:${m.point[0]}%;--y:${m.point[1]}%" aria-hidden="true"><span></span><b id="voyage-month"></b></div>
+          <div class="dispatch"><small>Rival watch · ${m.name}</small><strong id="rival"></strong>
+          <div class="ports" role="group" aria-label="Inspect market events">${route}</div>
+          <div id="event-copy" aria-live="polite"></div></div></section>`;
+      }
+      function inspectEvent(k){
+        document.querySelectorAll(".port").forEach((b,j)=>b.setAttribute("aria-pressed",j===k));
+        const marker=document.querySelector("#voyage-month");
+        marker.textContent="M"+(k+1);
+        marker.style?.setProperty("--progress", (k+1)/6*100+"%");
+        document.querySelector("#event-copy").textContent="M"+(k+1)+" · "+events[k][0]+" — "+events[k][2];
+      }
+      function begin(rivals=false) {
+        competitive=rivals;
         s = { cash: cash - markets[market].fee, clients: 0, month: 0 };
         log = [];
         metric = "cash";
@@ -492,7 +537,7 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
             m.d *
             Math.sqrt(spend / 10000) *
             traffic *
-            (channel ? 1.35 : 1) *
+            (channel ? 1.35 : 1) * rival(from,channel).factor *
             Math.pow(100 / rate, 1.75),
         );
         const retained = Math.round(from.clients * 0.92),
@@ -559,7 +604,7 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
         const ev = events[s.month];
         show(
           nav() +
-            `<main class="enter"><div class="scene island${market}"><small>${markets[market].name} / Month ${s.month + 1} of 6</small><h1>${ev[0]}</h1><p>${ev[2]}</p><div class="sea-route" aria-hidden="true">${events.slice(0,6).map((_,k)=>`<i class="${k===s.month?"today":k<s.month?"past":""}"></i>`).join("")}</div></div>${ledger()}
+            `<main class="enter"><div class="scene island${market}"><small>${markets[market].name} / Month ${s.month + 1} of 6</small><h1>${ev[0]}</h1><p>${ev[2]}</p><div class="sea-route" aria-hidden="true">${events.slice(0,6).map((_,k)=>`<i class="${k===s.month?"today":k<s.month?"past":""}"></i>`).join("")}</div></div>${ledger()}${intelligence()}
  <div class="controls"><section>${chartBlock()}
  <label>Monthly marketing <b id="sp"></b><input type="range" min="0" max="30000" step="1000" value="${spend}" oninput="spend=+this.value;preview()"></label>
  <label>Subscription price <b id="price"></b><input type="range" min="75" max="140" step="5" value="${rate}" oninput="rate=+this.value;preview()"></label>
@@ -568,6 +613,7 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
  </section><section class="preview"><small>Projected net cash flow</small><h2 id="net"></h2><div id="bill"></div><div id="forecast" aria-live="polite"></div><button class="action" onclick="next()">Close month ${s.month + 1} →</button></section></div>
  ${historyView()}</main>`,
         );
+        if(competitive)inspectEvent(s.month);
         preview();
       }
       function cashFlow(d) {
@@ -579,6 +625,7 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
       }
       function preview() {
         const d = simulate(false);
+        if(competitive)document.querySelector("#rival").textContent=rival(s).title;
         plot();
         document.querySelectorAll(".controls input").forEach(el=>el.style.setProperty("--pct",100*(el.value-el.min)/(el.max-el.min)+"%"));
         document.querySelector("#net").setAttribute?.("data-loss",d.net<0);
@@ -606,7 +653,7 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
       }
       function finish() {
         const won = s.clients >= 800 && s.cash >= cash;
-        if (won && (!high || high.cash < s.cash)) {
+        if (!competitive && won && (!high || high.cash < s.cash)) {
           high = { cash: s.cash, name: markets[market].name };
           saveData("market-record", high);
         }
@@ -624,7 +671,7 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
             : "Try smaller campaigns and higher prices. Watch the margin after acquisition costs.";
         show(
           nav() +
-            `<main class="enter"><div class="scene island${market}"><small>${markets[market].name} / Results</small><h1>${title}</h1><p>${hint}</p></div>${ledger()}${chartBlock()}${historyView()}<footer><button onclick="s=null;pick(market)">Change market</button><button class="action" onclick="begin()">Play again ↻</button></footer>${high ? `<p>Best winning balance · ${fmt(high.cash)}</p>` : ""}</main>`,
+            `<main class="enter"><div class="scene island${market}"><small>${markets[market].name} / ${competitive?"Competitive results":"Results"}</small><h1>${title}</h1><p>${hint}</p></div>${ledger()}${chartBlock()}${historyView()}<footer><button onclick="s=null;pick(market)">Change market</button><button class="action" onclick="begin(competitive)">Play again ↻</button></footer>${!competitive && high ? `<p>Best winning balance · ${fmt(high.cash)}</p>` : ""}</main>`,
         );
         plot();
       }

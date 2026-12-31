@@ -131,3 +131,13 @@ check("Receipt and cost bars share one dollar scale, including months without sa
   spend=0
   assert.ok(cashFlow(simulate(false)).includes("--portion:0%"))
 `)
+
+check("Competitive runs react to prior decisions without changing classic runs", `
+ pick(0);begin(true);rate=80;next();
+ assert.equal(rival(s).factor,0.85);
+ const reduced=simulate(false).added;
+ assert.equal(rival(s,1).factor,1);
+ undo();assert.equal(rival(s).factor,1);
+ begin();rate=80;next();assert.equal(rival(s).factor,1);
+ assert.ok(simulate(false).added>reduced);
+`);
