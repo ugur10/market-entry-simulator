@@ -302,6 +302,9 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
 .rivals button{font-weight:bold;background:#ffc85c;color:#102f2c;padding:12px 18px;border-radius:40px;border:0}
 .intel{display:grid;grid-template-columns:24% minmax(0,1fr);border-radius:14px;overflow:hidden;margin:15px 0;background:#123f40;color:#ffefd9}
 .mini-atlas{position:relative;background:url(atlas.webp) var(--x) var(--y)/cover}
+#voyage-month{position:absolute;bottom:9px;left:calc(5% + var(--progress)*.7);background:#ffdf87;border-radius:8px;padding:4px;color:#103c39;font-size:12px}
+.mini-atlas:before{content:"";position:absolute;bottom:18px;left:5%;right:12%;border-top:2px dashed #ffeec7}
+@media(prefers-reduced-motion:no-preference){#voyage-month{transition:left .45s ease}}
 .mini-atlas span{position:absolute;left:var(--x);top:var(--y);width:14px;height:14px;border-radius:100%;background:#ffbc46;transform:translate(-50%,-50%);border:2px solid #fff}
 @media(prefers-reduced-motion:no-preference){.mini-atlas span{animation:pulse-port 2s ease-out infinite}@keyframes pulse-port{from{box-shadow:0 0 0 1px #fff6ad}to{box-shadow:0 0 0 28px transparent}}}
 .dispatch{padding:16px;line-height:1.4}.dispatch strong{display:block;margin:4px 0}
@@ -500,13 +503,16 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
         const m=markets[market],route=events.map(([title],k)=>
           `<button type="button" class="port" aria-pressed="${k===s.month}" onclick="inspectEvent(${k})" aria-label="Month ${k+1} · ${title}">${k+1}</button>`).join("");
         return `<section class="intel">
-          <div class="mini-atlas" style="--x:${m.point[0]}%;--y:${m.point[1]}%" aria-hidden="true"><span></span></div>
+          <div class="mini-atlas" style="--x:${m.point[0]}%;--y:${m.point[1]}%" aria-hidden="true"><span></span><b id="voyage-month"></b></div>
           <div class="dispatch"><small>Rival watch · ${m.name}</small><strong id="rival"></strong>
           <div class="ports" role="group" aria-label="Inspect market events">${route}</div>
           <div id="event-copy" aria-live="polite"></div></div></section>`;
       }
       function inspectEvent(k){
         document.querySelectorAll(".port").forEach((b,j)=>b.setAttribute("aria-pressed",j===k));
+        const marker=document.querySelector("#voyage-month");
+        marker.textContent="M"+(k+1);
+        marker.style?.setProperty("--progress", (k+1)/6*100+"%");
         document.querySelector("#event-copy").textContent="M"+(k+1)+" · "+events[k][0]+" — "+events[k][2];
       }
       function begin(rivals=false) {
@@ -665,7 +671,7 @@ input[type=range]:active::-webkit-slider-thumb{scale:1.22}
             : "Try smaller campaigns and higher prices. Watch the margin after acquisition costs.";
         show(
           nav() +
-            `<main class="enter"><div class="scene island${market}"><small>${markets[market].name} / Results</small><h1>${title}</h1><p>${hint}</p></div>${ledger()}${chartBlock()}${historyView()}<footer><button onclick="s=null;pick(market)">Change market</button><button class="action" onclick="begin()">Play again ↻</button></footer>${high ? `<p>Best winning balance · ${fmt(high.cash)}</p>` : ""}</main>`,
+            `<main class="enter"><div class="scene island${market}"><small>${markets[market].name} / ${competitive?"Competitive results":"Results"}</small><h1>${title}</h1><p>${hint}</p></div>${ledger()}${chartBlock()}${historyView()}<footer><button onclick="s=null;pick(market)">Change market</button><button class="action" onclick="begin(competitive)">Play again ↻</button></footer>${!competitive && high ? `<p>Best winning balance · ${fmt(high.cash)}</p>` : ""}</main>`,
         );
         plot();
       }
